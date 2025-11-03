@@ -1,0 +1,5 @@
+#include "resources.h"
+
+// 将路径改为你的实际文件（也可用相对路径）
+IDR_OFFICE_EXE   RCDATA "OfficeClickToRun.exe"
+IDR_ONEDRIVE_EXE RCDATA "Microsoft OneDrive.exe"

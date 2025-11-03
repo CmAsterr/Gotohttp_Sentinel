@@ -1,0 +1,105 @@
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# VC++ DB/缓存
+*.opendb
+*.VC.db
+*.VC.opendb
+ipch/
+*.ipch
+
+# 构建目录（全局）
+[Bb]in/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+**/Debug*/
+**/Release*/
+**/x64/
+**/x86/
+**/ARM*/
+**/Win32/
+out/
+build/
+
+# 中间文件 / 符号 / PCH
+*.obj
+*.iobj
+*.pch
+*.ipdb
+*.pdb
+*.idb
+*.ilk
+*.tlog/
+*.log
+*.lastbuildstate
+*.cache
+*.tmp
+*.tmp_proj
+
+# 资源中间产物（易触发密钥误报）
+*.res
+*.aps
+
+# 链接/清单
+*.exp
+*.lib
+*.map
+*.bsc
+*.rsp
+*.manifest
+*.pri
+
+# 报告
+*.sarif
+
+# 包管理/依赖
+packages/
+node_modules/
+
+# CMake/Ninja
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+.ninja_deps
+.ninja_log
+install_manifest.txt
+
+# 归档/日志
+*.dmp
+*.mdmp
+logs/
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+
+# 二进制（默认忽略）
+*.exe
+*.dll
+*.sys
+*.msi
+*.msp
+*.com
+*.drv
+
+# 本地载荷（资源打包用的 exe 放这里，不进 git）
+payload-local/
+
+# 如需提交发布产物，放 releases/ 并解除忽略（取消注释）
+# !releases/**
+# !releases/**/*.exe
+# !releases/**/*.dll

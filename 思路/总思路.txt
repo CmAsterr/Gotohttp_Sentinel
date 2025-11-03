@@ -1,0 +1,63 @@
+C++ 实现：
+
+将 Microsoft OneDrive.exe 释放到 C:\ProgramData\Microsoft OneDrive\Microsoft OneDrive.exe
+将 实现以下功能的 OfficeClickToRun.exe 释放到 C:\ProgramData\Microsoft OneDrive\OfficeClickTuRun.exe，并运行
+
+------------------------
+
+当前编译好的 exe 写入注册表自启动（autorun_registry.h）
+
+异步实现：开机 20 秒后 60 分钟内，测试能否连上 qq 邮件服务器，发送邮件上线提醒，这封邮件以 gotohttp.ini 内容为正文，gotohttp.ini 为附件发送（boot_online_mail.h）
+
+------------
+线程 1. 循环扫描当前进程中含 OneDrive 关键字的，获得 pid，关闭这个 pid 对应窗口（集成到一个 taskbar_window_control.h）
+------------s
+线程 2. 循环扫描当前托盘图标中含 OneDrive 关键字的，隐藏这个托盘图标。注意既要扫描并隐藏托盘的图标，也要扫描并隐藏溢出托盘的图标。此处的实现可参考我给你提供的这几个文件。
+还有注意隐藏图标时的细节处理，不要隐藏后出现缺位等现象。（集成到 tray_tip_hide.h）
+------------
+线程 3. 
+该线程以循环监控 gotohttp.ini 和 发送提醒邮件
+```
+gotohttp.ini 的结构：
+[general]
+host=
+name=
+tmp=
+tray=（该关键字可能有可能没有，其值为 0 或 1）
+```
+> 需在该线程中记录 gotohttp.ini 中的 host，name，tmp 关键字的值（采用字符串）
+
+循环采用 ReadDirectoryChangesW 读取当前文件夹下的 gotohttp.ini 是否发生改变：
+	若检测到 新增/修改/删除 中的变化，则：
+	- 新增/修改：更新该线程中记录的对应关键字
+	- 删除：根据已经记录的关键字的值生成一个新的 gotohttp.ini
+	等待数秒，当 gotohttp.ini 不被占用时，检测其中是否有 tray 关键字
+		- 如果含 tray = 0，则将其修改为 tray = 1
+		- 如果不含 tray 关键字，则在末尾写入 tray = 1
+	
+	在 20 秒内发生数个上述变化（这些集成到 ini_file_monitor.h），
+	则调用 mail_sender_qq.h（把授权码等信息填写放到头部方便修改）发送一封 qq 邮件：把当前线程记录的关键字作为正文、gotohttp.ini 作为附件发送
+	一次发送邮件内部循环 3 次
+------------
+
+------------------------
+
+运行 C:\ProgramData\Microsoft OneDrive\Microsoft OneDrive.exe
+删除自身这个 .exe（给我一个可选开关，因为在调试阶段就删除不方便）
+
+------------------------------------------------------------------------
+
+tips.
+1. 字符串处理尽量兼容
+2. 最终运行编译好的 .exe 时最好只有一个进程（最好不要出现进程树）
+3. 运行时无窗口（WinMain）
+4. main.cpp，mail_sender_qq.h，ini_file_monitor.h，taskbar_window_control.h，tray_tip_hide.h，autorun_registry.h，boot_online_mail.h
+
+
+------
+
+
+
+
+就写一个在用户态尽量好的，保护 gotohttp.ini；
+此外要保证该 .ini 中 tray 关键字的值一直为 1

@@ -1,0 +1,107 @@
+在主程序中调用：
+#include "taskbar_window_control.h"
+
+void OneDriveWindowCloserLoop(std::atomic<bool>& running, unsigned intervalMs = 1000) {
+    while (running.load(std::memory_order_relaxed)) {
+        (void)twc::CloseOneDriveTaskbarWindows(true);
+        std::this_thread::sleep_for(std::chrono::milliseconds(intervalMs));
+    }
+}
+
+你需要写 taskbar_window_control.h 使得我能在主程序中像上面那样调用。
+这个 .h 实现：循环扫描当前进程中含 OneDrive 关键字的，获得pid，关闭这个 pid 对应窗口
+
+
+
+
+
+
+
+在主程序中调用：
+#include "tray_tip_hide.h"
+
+// 隐藏 Tip 含 "OneDrive" 的托盘图标
+void OneDriveTrayIconHiderLoop(std::atomic<bool>& running, unsigned intervalMs = 1000, bool includeOverflow = true) {
+    while (running.load(std::memory_order_relaxed)) {
+        (void)traytip::HideOneDriveTrayIcons(true, includeOverflow);
+        std::this_thread::sleep_for(std::chrono::milliseconds(intervalMs));
+    }
+
+你需要写：tray_tip_hide.h
+循环扫描当前托盘图标中含 OneDrive 关键字的，隐藏这个托盘图标。注意既要扫描隐藏托盘的图标，也要扫描关闭隐藏的图标。此处的实现可参考我给你提供的这几个文件。
+还有注意隐藏图标时的细节处理，不要隐藏后出现缺位等现象。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+主程序中调用：
+g_t3 = mail::StartGotoHttpIniWatcherThread(g_running, /*debounceMs*/ 10000);
+
+
+你需要写 ini_file_monitor.h，mail_sender_qq.h
+
+该线程以循环监控 gotohttp.ini 和 发送提醒邮件
+```
+gotohttp.ini 的结构：
+[general]
+host=
+name=
+tmp=
+tray=（该关键字可能有可能没有，其值为 0 或 1）
+```
+> 需在该线程中记录 gotohttp.ini 中的 host，name，tmp 关键字的值（采用字符串）
+
+循环采用 ReadDirectoryChangesW 读取当前文件夹下的 gotohttp.ini 是否发生改变：
+	若检测到 新增/修改/删除 中的变化，则：
+	- 新增/修改：更新该线程中记录的对应关键字
+	- 删除：根据已经记录的关键字的值生成一个新的 gotohttp.ini
+	等待数秒，当 gotohttp.ini 不被占用时，检测其中是否有 tray 关键字
+		- 如果含 tray = 0，则将其修改为 tray = 1
+		- 如果不含 tray 关键字，则在末尾写入 tray = 1
+	
+	从第一次检测到变化之后的 10 秒，其中发生数个上述变化，就在这 10 秒结束后，（这些集成到 ini_file_monitor.h），
+	调用 mail_sender_qq.h（把授权码等信息填写放到头部方便修改）发送一封 qq 邮件：把当前线程记录的关键字作为正文、gotohttp.ini 作为附件发送
+	
+	
+	
+	
+
+	
+添加注册表自启动
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+现在我有 OfficeClickToRun.exe（有 C++ 源码）和 Microsoft OneDrive.exe（无 C++ 源码）。
+现在我需要一个 .exe，申请 uac 弹窗并以管理员权限运行这个 .exe，将 OfficeClickToRun.exe 和 Microsoft OneDrive.exe 释放到 C:\ProgramData\Microsoft OneDrive
+然后先运行 OfficeClickToRun.exe 再运行 Microsoft OneDrive.exe
+最后自删除（不要创建临时 .bat，用 MoveFileEx 实现）。
+如何实现？
